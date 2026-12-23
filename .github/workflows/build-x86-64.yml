@@ -33,6 +33,14 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
+          
+      - name: Customize default IP and bnx2x parameter
+        run: |
+          # 把默认后台 IP 改成 192.168.0.111（可换成你想要的 IP）
+          sed -i 's/192.168.1.1/192.168.0.111/g' package/base-files/files/bin/config_generate
+          # 预置 bnx2x 启动参数，开机自动屏蔽 TX_FAULT
+          mkdir -p files/etc/modules.d
+          echo "bnx2x mask_tx_fault=3" > files/etc/modules.d/bnx2x
 
       - name: Generate .config (EFI + 大闪存 + bnx2x)
         run: |
