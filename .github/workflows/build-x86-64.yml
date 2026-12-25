@@ -33,16 +33,16 @@ jobs:
         run: |
           ./scripts/feeds update -a
           ./scripts/feeds install -a
-          
+
       - name: Customize default IP and bnx2x parameter
         run: |
           # 把默认后台 IP 改成 192.168.0.111（可换成你想要的 IP）
-          sed -i 's/192.168.1.1/192.168.0.111/g' package/base-files/files/bin/config_generate
+          sed -i 's/192.168.1.1/192.168.0.110/g' package/base-files/files/bin/config_generate
           # 预置 bnx2x 启动参数，开机自动屏蔽 TX_FAULT
           mkdir -p files/etc/modules.d
           echo "bnx2x mask_tx_fault=3" > files/etc/modules.d/bnx2x
 
-      - name: Generate .config (EFI + 大闪存 + bnx2x)
+      - name: Generate .config (EFI + 大闪存 + bnx2x + BBR + 应用中心)
         run: |
           cat << 'EOF' > .config
           CONFIG_TARGET_x86=y
@@ -51,12 +51,15 @@ jobs:
           CONFIG_EFI_IMAGES=y
           CONFIG_GRUB_EFI_IMAGES=y
           CONFIG_TARGET_KERNEL_PARTSIZE=64
-          CONFIG_TARGET_ROOTFS_PARTSIZE=4096
+          CONFIG_TARGET_ROOTFS_PARTSIZE=1024
           CONFIG_PACKAGE_kmod-bnx2x=y
           CONFIG_PACKAGE_ethtool=y
+          CONFIG_PACKAGE_kmod-tcp-bbr=y
+          CONFIG_PACKAGE_luci-app-fwx-app-center=y
+          CONFIG_PACKAGE_luci-i18n-fwx-app-center-zh-cn=y
           EOF
           make defconfig
-          grep -E 'EFI_IMAGES|PARTSIZE|bnx2x|ethtool' .config
+          grep -E 'EFI_IMAGES|PARTSIZE|bnx2x|ethtool|tcp-bbr|app-center' .config
 
       - name: Download sources
         run: |
