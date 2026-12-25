@@ -99,11 +99,9 @@ jobs:
           CONFIG_PACKAGE_luci-app-fwx-app-center=y
           CONFIG_PACKAGE_luci-i18n-fwx-app-center-zh-cn=y
           CONFIG_PACKAGE_luci-app-openclash=y
-          CONFIG_PACKAGE_adguardhome=y
           CONFIG_PACKAGE_librespeed-go=y
           CONFIG_PACKAGE_librespeed-cli=y
           CONFIG_PACKAGE_luci-app-librespeed=y
-          CONFIG_PACKAGE_luci-i18n-librespeed-zh-cn=y
           CONFIG_PACKAGE_qemu-ga=y
           CONFIG_PACKAGE_openssh-sftp-server=y
           EOF
