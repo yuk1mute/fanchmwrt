@@ -36,11 +36,33 @@ jobs:
 
       - name: Customize default IP and bnx2x parameter
         run: |
-          # 把默认后台 IP 改成 192.168.0.111（可换成你想要的 IP）
+          # 把默认后台 IP 改成 192.168.0.110（可换成你想要的 IP）
           sed -i 's/192.168.1.1/192.168.0.110/g' package/base-files/files/bin/config_generate
           # 预置 bnx2x 启动参数，开机自动屏蔽 TX_FAULT
           mkdir -p files/etc/modules.d
           echo "bnx2x mask_tx_fault=3" > files/etc/modules.d/bnx2x
+
+      - name: Extract Arwi theme (full package with patches)
+        run: |
+          if [ -f "${GITHUB_WORKSPACE}/arwi-theme-files.tar.gz" ]; then
+            mkdir -p files
+            tar -xzvf "${GITHUB_WORKSPACE}/arwi-theme-files.tar.gz" -C files/
+            ls -la files/www/luci-static/Arwi/
+            ls -la files/usr/lib/lua/luci/view/themes/Arwi/
+            ls -la files/usr/share/ucode/luci/template/themes/Arwi/
+            # 确保首次开机时 LuCI 仍能注册 Arwi 主题（因为原机 uci-defaults 启动后会被自动删除）
+            mkdir -p files/etc/uci-defaults
+            cat << 'EOF' > files/etc/uci-defaults/99-arwi-theme
+            uci -q set luci.themes.Arwi='/luci-static/Arwi'
+            uci -q commit luci
+            exit 0
+            EOF
+            sed -i 's/^            //' files/etc/uci-defaults/99-arwi-theme
+            chmod +x files/etc/uci-defaults/99-arwi-theme
+          else
+            echo "::error::arwi-theme-files.tar.gz not found in repository root!"
+            exit 1
+          fi
 
       - name: Generate .config (EFI + 大闪存 + bnx2x + BBR + 应用中心)
         run: |
