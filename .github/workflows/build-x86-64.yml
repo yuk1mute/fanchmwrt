@@ -62,24 +62,19 @@ jobs:
             echo "::warning::Could not auto-fetch mihomo v3 core URL; you can download it inside OpenClash after flashing."
           fi
 
-      - name: Extract Arwi theme (full package with patches)
+      - name: Extract Yuki custom overlay (dualwan, dashboard, topology, Arwi)
         run: |
-          if [ -f "${GITHUB_WORKSPACE}/arwi-theme-files.tar.gz" ]; then
+          if [ -f "${GITHUB_WORKSPACE}/yuki-full-overlay.tar.gz" ]; then
             mkdir -p files
-            tar -xzvf "${GITHUB_WORKSPACE}/arwi-theme-files.tar.gz" -C files/
-            ls -la files/www/luci-static/Arwi/
-            ls -la files/usr/lib/lua/luci/view/themes/Arwi/
-            ls -la files/usr/share/ucode/luci/template/themes/Arwi/
-            # 确保首次开机时 LuCI 仍能注册 Arwi 主题
-            mkdir -p files/etc/uci-defaults
-            cat << 'EOF' > files/etc/uci-defaults/99-arwi-theme
-          uci -q set luci.themes.Arwi='/luci-static/Arwi'
-          uci -q commit luci
-          exit 0
-          EOF
-            chmod +x files/etc/uci-defaults/99-arwi-theme
+            tar -xzpvf "${GITHUB_WORKSPACE}/yuki-full-overlay.tar.gz" -C files/
+            chmod +x files/usr/bin/dualwan files/usr/bin/dualwan-extract-fwxb 2>/dev/null || true
+            chmod +x files/etc/uci-defaults/99-yuki-custom 2>/dev/null || true
+            ls -la files/usr/bin/dualwan files/usr/bin/dualwan-extract-fwxb
+            ls -la files/www/luci-static/Arwi/ 2>/dev/null || true
+            ls -la files/usr/lib/lua/luci/view/themes/Arwi/ 2>/dev/null || true
+            ls -la files/usr/share/ucode/luci/template/themes/Arwi/ 2>/dev/null || true
           else
-            echo "::error::arwi-theme-files.tar.gz not found in repository root!"
+            echo "::error::yuki-full-overlay.tar.gz not found in repository root!"
             exit 1
           fi
 
